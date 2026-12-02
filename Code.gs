@@ -1,6 +1,6 @@
 // Google Apps Script: penampung hasil ujian + pengirim email nilai
 // Dipasang pada Google Sheet milik guru (Extensions > Apps Script)
-const ADMIN_KEY = 'GANTI-DENGAN-KUNCI-RAHASIA'; // kunci untuk membuka menu Admin
+const ADMIN_KEY = '12345'; // kunci untuk membuka menu Admin
 const KKM = 60;
 const out = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 function sheet(name, header) {
