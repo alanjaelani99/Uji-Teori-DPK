@@ -38,7 +38,7 @@ button.g{background:none;border:1px solid var(--bd);color:var(--tx)}button.d{bac
 .ed .o{cursor:default}.ed input[type=radio]{accent-color:var(--ac)}
 [hidden]{display:none!important}
 </style></head><body>
-<header><div class="lg">AJ</div><div class="br">SMK WIKRAMA BOGOR<small>UJIAN TEORI · TEKNIK JARINGAN KOMPUTER DAN TELEKOMUNIKASI</small></div>
+<header><div class="lg">SW</div><div class="br">SMK WIKRAMA BOGOR<small>UJIAN TEORI PILIHAN GANDA · TEKNIK JARINGAN</small></div>
 <nav><span class="m" id="md" style="align-self:center">Mode Siswa</span><button class="g" onclick="go('home')">Beranda</button><button class="g" id="ba" onclick="admin?go('adm'):loginAdm()">Admin</button><button class="g" onclick="tema()" aria-label="Ganti tema">◐</button></nav></header>
 <div class="w">
 <section id="home"><div class="c"><h2>Identitas Peserta</h2>
@@ -53,8 +53,8 @@ button.g{background:none;border:1px solid var(--bd);color:var(--tx)}button.d{bac
 <section id="hsl" hidden><div class="c" style="text-align:center"><h2>Hasil Ujian</h2><div class="ring" id="rg"><b id="nl"></b></div>
 <p id="dt"></p><div id="st"></div><p id="sv" class="m"></p><button onclick="xls([rec])" class="g">Simpan Hasil (Excel)</button> <button onclick="go('home')">Selesai</button></div></section>
 <section id="adm" hidden><div class="r"><button id="t1" onclick="tab(1)">Rekap Nilai</button><button id="t2" class="g" onclick="tab(2)">Kelola Soal</button></div>
-<div id="p1" class="c"><h2>Rekap Nilai</h2><p class="m">Halaman ini hanya tampil untuk admin. Siswa hanya melihat nilainya sendiri. Tombol Hapus menyembunyikan baris di komputer ini. Data asli ada di Google Sheet.</p><div class="st" id="sts"></div>
-<div class="r"><select id="fr" onchange="draw()"></select><button onclick="xls(vis())">Unduh Excel (.xlsx)</button><button class="g" onclick="loginAdm(AK)">Muat Ulang</button><button class="g" onclick="salin(vis().filter(r=>r.nilai<KKM).map(r=>r.email).filter(Boolean).join('; '))">Salin Email Remedial</button><button class="g" onclick="salin(vis().map(r=>r.email).filter(Boolean).join('; '))">Salin Semua Email</button><span id="xm" class="m"></span></div><textarea id="sl" readonly hidden></textarea><p class="m">Tombol ✉ membuka email berisi nilai siswa. Email nilai dikirim otomatis ke siswa saat ujian selesai.</p>
+<div id="p1" class="c"><h2>Rekap Nilai</h2><p class="m">Halaman ini hanya tampil untuk admin. Siswa hanya melihat nilainya sendiri. Tombol Reset menghapus catatan nilai siswa dari rekap dan Google Sheet agar siswa dapat mengulang ujian.</p><div class="st" id="sts"></div>
+<div class="r"><select id="fr" onchange="draw()"></select><button onclick="xls(vis())">Unduh Excel (.xlsx)</button><button class="g" onclick="loginAdm(AK)">Muat Ulang</button><button class="d" onclick="cf(this,rb)">Reset Rombel Terpilih</button><button class="d" onclick="cf(this,kosong)">Kosongkan Tabel</button><button class="g" onclick="salin(vis().filter(r=>r.nilai<KKM).map(r=>r.email).filter(Boolean).join('; '))">Salin Email Remedial</button><button class="g" onclick="salin(vis().map(r=>r.email).filter(Boolean).join('; '))">Salin Semua Email</button><span id="xm" class="m"></span></div><textarea id="sl" readonly hidden></textarea><p class="m">Tombol ✉ membuka email berisi nilai siswa. Email nilai dikirim otomatis ke siswa saat ujian selesai.</p>
 <div class="tb"><table><thead><tr><th>NO</th><th>NAMA</th><th>NIS</th><th>ROMBEL</th><th>EMAIL</th><th>KE</th><th>WAKTU UJIAN</th><th>DURASI</th><th>BENAR</th><th>NILAI</th><th>STATUS</th><th></th></tr></thead><tbody id="tb"></tbody></table></div></div>
 <div id="p2" hidden><div class="c"><h2>Kelola Soal</h2><div class="r"><label>Durasi (menit) <input id="mn" type="number" min="1" style="width:90px"></label><button onclick="tmb()">+ Tambah Soal</button><button onclick="simpan()">Simpan Semua</button><span id="sm" class="m"></span></div>
 <p class="m">Pilih tombol bulat pada jawaban yang benar. Kosongkan teks soal untuk membuang soal saat disimpan.</p></div><div id="el" class="ed"></div></div></section>
@@ -62,7 +62,7 @@ button.g{background:none;border:1px solid var(--bd);color:var(--tx)}button.d{bac
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 const KKM=60;
-  const API='https://script.google.com/macros/s/AKfycbz922vl3NnQ-iEpGXrl-IykDgHkVFwO7tPBQeTNaFhjliNVE4ZUpwmELpzp9cOXQpuL/exec';
+const API='https://script.google.com/a/macros/smkwikrama.sch.id/s/AKfycbz922vl3NnQ-iEpGXrl-IykDgHkVFwO7tPBQeTNaFhjliNVE4ZUpwmELpzp9cOXQpuL/exec'; // alamat Web App Apps Script
 const OK_API=!API.includes('ISI_URL');let AK='';
 const K=['VMware','Ubuntu Server','Perintah Linux','MikroTik','Lainnya'];
 const D=[
@@ -173,7 +173,7 @@ const sh=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
 let cfg=LS('cfg2')||{menit:90,soal:D},hasil=LS('hasil')||[],srv=[],uid=null,hid=LS('hid')||[],db=null,admin=false,me,ans,perm,end,tid,rec,sub=false;
 function go(v){if(v=='adm'&&!admin)return;['home','ujn','hsl','adm'].forEach(x=>$('#'+x).hidden=x!=v);if(v=='home')info();if(v=='adm')tab(1);scrollTo(0,0)}
 function tema(){const r=document.documentElement,d=getComputedStyle(r).colorScheme=='dark';r.dataset.theme=d?'light':'dark'}
-function info(){$('#inf').textContent=cfg.soal.length+' soal · waktu '+cfg.menit+' menit · KKM '+KKM+' · v3';$('#wk').value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16)}
+function info(){$('#inf').textContent=cfg.soal.length+' soal · waktu '+cfg.menit+' menit · KKM '+KKM+' · v4';$('#wk').value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16)}
 function mulai(){me={nama:$('#nm').value.trim(),nis:$('#ns').value.trim(),rombel:$('#rb').value.trim(),email:$('#em').value.trim().toLowerCase(),waktu:$('#wk').value,ke:1};
 if(!me.nama||!me.nis||!me.rombel||!me.email||!me.waktu){$('#er').textContent='Lengkapi nama, NIS, rombel, email, dan waktu ujian.';return}
 if(!/^[^\s@]+@smkwikrama\.sch\.id$/.test(me.email)){$('#er').textContent='Gunakan email sekolah yang berakhiran @smkwikrama.sch.id.';return}
@@ -196,8 +196,12 @@ function tab(n){$('#p1').hidden=n!=1;$('#p2').hidden=n!=2;$('#t1').className=n==
 function draw(){const all=rows(),f=$('#fr'),cur=f.value,rb=[...new Set(all.map(r=>r.rombel))];f.innerHTML='<option value="">Semua rombel</option>'+rb.map(x=>`<option${x==cur?' selected':''}>${esc(x)}</option>`).join('');
 const v=vis(),n=v.map(r=>r.nilai),av=n.length?(n.reduce((a,b)=>a+b,0)/n.length).toFixed(1):'–';
 $('#sts').innerHTML=`<div>Peserta<b>${v.length}</b></div><div>Rata-rata<b>${av}</b></div><div>Tertinggi<b>${n.length?Math.max(...n):'–'}</b></div><div>Terendah<b>${n.length?Math.min(...n):'–'}</b></div><div>Remedial<b>${v.filter(r=>r.nilai<KKM).length}</b></div>`;
-$('#tb').innerHTML=v.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.nama)}</td><td>${esc(r.nis)}</td><td>${esc(r.rombel)}</td><td>${esc(r.email||'')}</td><td>${r.ke||1}</td><td>${esc(wt(r.waktu))}</td><td>${mnt(r.durasi)}</td><td>${r.benar}/${r.total}</td><td><b>${r.nilai}</b></td><td>${r.nilai<KKM?'<b style="color:#dc2626">Remedial</b>':'<b class="ok">Tuntas</b>'}</td><td><a href="${esc(mail(r))}" target="_blank" rel="noopener">✉</a> <button class="d" onclick="this.dataset.y?hps('${esc(r.id)}'):(this.dataset.y=1,this.textContent='Yakin?')">Hapus</button></td></tr>`).join('')||'<tr><td colspan="12" class="m">Belum ada data nilai.</td></tr>'}
-function hps(id){hid.push(id);SS('hid',hid);hasil=hasil.filter(r=>r.id!=id);SS('hasil',hasil);draw()}
+$('#tb').innerHTML=v.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.nama)}</td><td>${esc(r.nis)}</td><td>${esc(r.rombel)}</td><td>${esc(r.email||'')}</td><td>${r.ke||1}</td><td>${esc(wt(r.waktu))}</td><td>${mnt(r.durasi)}</td><td>${r.benar}/${r.total}</td><td><b>${r.nilai}</b></td><td>${r.nilai<KKM?'<b style="color:#dc2626">Remedial</b>':'<b class="ok">Tuntas</b>'}</td><td><a href="${esc(mail(r))}" target="_blank" rel="noopener">✉</a> <button class="d" onclick="cf(this,()=>rst(['${esc(r.id)}']))">Reset</button></td></tr>`).join('')||'<tr><td colspan="12" class="m">Belum ada data nilai.</td></tr>'}
+const pst=o=>fetch(API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({key:AK,...o})}).catch(()=>{});
+function cf(b,f){if(b.dataset.y){delete b.dataset.y;b.textContent=b.dataset.t;f()}else{b.dataset.t=b.textContent;b.dataset.y=1;b.textContent='Yakin? Klik lagi';setTimeout(()=>{if(b.dataset.y){delete b.dataset.y;b.textContent=b.dataset.t}},4000)}}
+async function rst(ids){if(!ids.length)return;hasil=hasil.filter(r=>!ids.includes(r.id));SS('hasil',hasil);srv=srv.filter(r=>!ids.includes(r.id));draw();await pst({act:'del',ids});setTimeout(()=>loginAdm(AK),1500)}
+function rb(){if(!$('#fr').value){alert('Pilih rombel pada filter terlebih dahulu.');return}rst(vis().map(r=>r.id))}
+async function kosong(){hasil=[];SS('hasil',hasil);srv=[];draw();await pst({act:'clear'});setTimeout(()=>loginAdm(AK),1500)}
 const mail=r=>{const ok=r.nilai>=KKM;return 'mailto:'+r.email+'?subject='+encodeURIComponent('Hasil Ujian Teori – SMK Wikrama Bogor')+'&body='+encodeURIComponent('Yth. '+r.nama+' ('+r.rombel+'),\n\nHasil ujian teori Anda:\nNilai: '+r.nilai+' (benar '+r.benar+' dari '+r.total+')\nStatus: '+(ok?'TUNTAS':'REMEDIAL')+'\n\n'+(ok?'Selamat, Anda mencapai KKM '+KKM+'.':'Nilai Anda di bawah KKM '+KKM+'. Silakan remedial dengan mengerjakan soal yang sama melalui aplikasi ujian.')+'\n\nSMK Wikrama Bogor')};
 async function salin(t){const a=$('#sl');a.hidden=false;a.value=t||'Tidak ada email.';a.select();try{await navigator.clipboard.writeText(t)}catch(e){}}
 async function xls(v){const m=$('#xm');
