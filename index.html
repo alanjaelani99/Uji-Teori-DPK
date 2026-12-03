@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Ujian Teori DPK  – SMK Wikrama Bogor</title>
+<title>Ujian Teori – SMK Wikrama Bogor</title>
 <!-- Versi GitHub Pages: hasil dikirim ke Google Sheet lewat Apps Script (lihat Code.gs) -->
-<link rel="stylesheet" href="https://script.google.com/macros/s/AKfycbwvPMXTXNsgbMcb4blWm_RNKHv_1_qnxZYbmLyCXYo6707EdGUGHkkHh0cYm9PYSe4L/exec">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@500;600;700&display=swap">
 <style>
 :root{--bg:#eef4fb;--cd:#fff;--tx:#0b1f3a;--mu:#5b6b82;--ac:#0077c8;--a2:#7c3aed;--bd:#cfdcec;--gr:rgba(0,119,200,.08);--ok:#047857;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#060d1c;--cd:#0d1b33;--tx:#e6f1ff;--mu:#8aa0bf;--ac:#00d4ff;--a2:#a855f7;--bd:#1c3558;--gr:rgba(0,212,255,.07);--ok:#34d399;color-scheme:dark}}
@@ -38,7 +38,7 @@ button.g{background:none;border:1px solid var(--bd);color:var(--tx)}button.d{bac
 .ed .o{cursor:default}.ed input[type=radio]{accent-color:var(--ac)}
 [hidden]{display:none!important}
 </style></head><body>
-<header><div class="lg">AJ</div><div class="br">SMK WIKRAMA BOGOR<small>UJIAN TEORI DPK · TEKNIK JARINGAN KOMPUTER DAN TELEKOMUNIKASI</small></div>
+<header><div class="lg">SW</div><div class="br">SMK WIKRAMA BOGOR<small>UJIAN TEORI PILIHAN GANDA · TEKNIK JARINGAN</small></div>
 <nav><span class="m" id="md" style="align-self:center">Mode Siswa</span><button class="g" onclick="go('home')">Beranda</button><button class="g" id="ba" onclick="admin?go('adm'):loginAdm()">Admin</button><button class="g" onclick="tema()" aria-label="Ganti tema">◐</button></nav></header>
 <div class="w">
 <section id="home"><div class="c"><h2>Identitas Peserta</h2>
@@ -62,8 +62,8 @@ button.g{background:none;border:1px solid var(--bd);color:var(--tx)}button.d{bac
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 const KKM=60;
-const API='https://script.google.com/macros/s/AKfycbzBOA1LD2FG8OzubaDKR99JIyY7B6YGCsKNGSfMHN7UstOGOdTIpLoOD5zU1FNqFBJh/exec'; // ganti dengan URL Web App Apps Script
-const OK_API=API.trim().startsWith('https://script.google.com/macros/s/') && API.trim().endsWith('/exec');let AK='';
+const API='https://script.google.com/macros/s/ISI_URL_ANDA/exec'; // ganti dengan URL Web App Apps Script
+const OK_API=!API.includes('ISI_URL');let AK='';
 const K=['VMware','Ubuntu Server','Perintah Linux','MikroTik','Lainnya'];
 const D=[
 ['VMware','Perangkat lunak untuk membuat dan menjalankan mesin virtual pada PC adalah…','VMware Workstation','Notepad++','Winbox','PuTTY',0],
@@ -173,7 +173,7 @@ const sh=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
 let cfg=LS('cfg2')||{menit:90,soal:D},hasil=LS('hasil')||[],srv=[],uid=null,hid=LS('hid')||[],db=null,admin=false,me,ans,perm,end,tid,rec,sub=false;
 function go(v){if(v=='adm'&&!admin)return;['home','ujn','hsl','adm'].forEach(x=>$('#'+x).hidden=x!=v);if(v=='home')info();if(v=='adm')tab(1);scrollTo(0,0)}
 function tema(){const r=document.documentElement,d=getComputedStyle(r).colorScheme=='dark';r.dataset.theme=d?'light':'dark'}
-function info(){$('#inf').textContent=cfg.soal.length+' soal · waktu '+cfg.menit+' menit · KKM '+KKM;$('#wk').value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16)}
+function info(){$('#inf').textContent=cfg.soal.length+' soal · waktu '+cfg.menit+' menit · KKM '+KKM+' · v3';$('#wk').value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16)}
 function mulai(){me={nama:$('#nm').value.trim(),nis:$('#ns').value.trim(),rombel:$('#rb').value.trim(),email:$('#em').value.trim().toLowerCase(),waktu:$('#wk').value,ke:1};
 if(!me.nama||!me.nis||!me.rombel||!me.email||!me.waktu){$('#er').textContent='Lengkapi nama, NIS, rombel, email, dan waktu ujian.';return}
 if(!/^[^\s@]+@smkwikrama\.sch\.id$/.test(me.email)){$('#er').textContent='Gunakan email sekolah yang berakhiran @smkwikrama.sch.id.';return}
@@ -213,6 +213,8 @@ async function simpan(){amb();cfg.soal=cfg.soal.filter(s=>s.q&&s.o.every(Boolean
 ed();$('#sm').textContent=(ok?'Tersimpan untuk semua siswa. ':'Tersimpan di komputer ini saja. ')+cfg.soal.length+' soal.'}
 (async()=>{if(!OK_API)return;try{const j=await(await fetch(API+'?cfg=1')).json();if(j.cfg&&j.cfg.soal){cfg=j.cfg;SS('cfg2',cfg);info()}}catch(e){}})();
 async function loginAdm(k){if(!OK_API){alert('Alamat API belum diisi di file index.html.');return}k=k||prompt('Masukkan kunci admin:');if(!k)return;
-try{const j=await(await fetch(API+'?key='+encodeURIComponent(k))).json();if(!j.ok){alert('Kunci admin salah.');return}AK=k;admin=true;srv=j.rows.map(r=>({...r,nis:String(r.nis)}));$('#md').textContent='Mode Admin';if($('#adm').hidden)go('adm');else draw()}catch(e){alert('Tidak dapat terhubung ke server. Periksa alamat API.')}}
+let j;try{const r=await fetch(API+'?key='+encodeURIComponent(k));const t=await r.text();try{j=JSON.parse(t)}catch(e){alert('Server membalas, tetapi bukan data JSON.\nKemungkinan: akses deployment belum "Anyone", alamat bukan /exec, atau Code.gs belum tersimpan.\n\nCuplikan balasan: '+t.slice(0,120).replace(/<[^>]*>/g,' '));return}}catch(e){alert('Gagal terhubung ke Apps Script ('+e.message+').\nKemungkinan: alamat salah, akses deployment bukan "Anyone", atau jaringan memblokir script.google.com.\n\nAlamat dipakai: '+API.slice(0,55)+'...'+API.slice(-12));return}
+if(!j.ok){alert('Kunci admin salah.');return}
+try{AK=k;admin=true;srv=(j.rows||[]).map(r=>({...r,nis:String(r.nis)}));$('#md').textContent='Mode Admin';if($('#adm').hidden)go('adm');else draw()}catch(e){admin=false;alert('Data diterima tetapi gagal ditampilkan: '+e.message)}}
 info();
 </script></body></html>
