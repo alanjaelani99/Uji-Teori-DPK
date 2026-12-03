@@ -38,7 +38,7 @@ button.g{background:none;border:1px solid var(--bd);color:var(--tx)}button.d{bac
 .ed .o{cursor:default}.ed input[type=radio]{accent-color:var(--ac)}
 [hidden]{display:none!important}
 </style></head><body>
-<header><div class="lg">AJ</div><div class="br">SMK WIKRAMA BOGOR<small>UJIAN TEORI · TEKNIK JARINGAN KOMPUTER dan TELEKOMUNIKASI</small></div>
+<header><div class="lg">AJ</div><div class="br">SMK WIKRAMA BOGOR<small>UJIAN TEORI PILIHAN GANDA · TEKNIK JARINGAN KOMPUTER dan TELEKOMUNIKASI</small></div>
 <nav><span class="m" id="md" style="align-self:center">Mode Siswa</span><button class="g" onclick="go('home')">Beranda</button><button class="g" id="ba" onclick="admin?go('adm'):loginAdm()">Admin</button><button class="g" onclick="tema()" aria-label="Ganti tema">◐</button></nav></header>
 <div class="w">
 <section id="home"><div class="c"><h2>Identitas Peserta</h2>
@@ -173,7 +173,7 @@ const sh=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
 let cfg=LS('cfg2')||{menit:90,soal:D},hasil=LS('hasil')||[],srv=[],uid=null,hid=LS('hid')||[],db=null,admin=false,me,ans,perm,end,tid,rec,sub=false;
 function go(v){if(v=='adm'&&!admin)return;['home','ujn','hsl','adm'].forEach(x=>$('#'+x).hidden=x!=v);if(v=='home')info();if(v=='adm')tab(1);scrollTo(0,0)}
 function tema(){const r=document.documentElement,d=getComputedStyle(r).colorScheme=='dark';r.dataset.theme=d?'light':'dark'}
-function info(){$('#inf').textContent=cfg.soal.length+' soal · waktu '+cfg.menit+' menit · KKM '+KKM+' · v4';$('#wk').value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16)}
+function info(){$('#inf').textContent=cfg.soal.length+' soal · waktu '+cfg.menit+' menit · KKM '+KKM+' · v5';$('#wk').value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16)}
 function mulai(){me={nama:$('#nm').value.trim(),nis:$('#ns').value.trim(),rombel:$('#rb').value.trim(),email:$('#em').value.trim().toLowerCase(),waktu:$('#wk').value,ke:1};
 if(!me.nama||!me.nis||!me.rombel||!me.email||!me.waktu){$('#er').textContent='Lengkapi nama, NIS, rombel, email, dan waktu ujian.';return}
 if(!/^[^\s@]+@smkwikrama\.sch\.id$/.test(me.email)){$('#er').textContent='Gunakan email sekolah yang berakhiran @smkwikrama.sch.id.';return}
@@ -193,7 +193,7 @@ const rows=()=>{const m=new Map();[...srv,...hasil].forEach(r=>m.set(r.id,r));re
 const vis=()=>{const f=$('#fr').value;return rows().filter(r=>!f||r.rombel==f)};
 const mnt=s=>(s/60).toFixed(1)+' mnt',wt=w=>String(w).replace('T',' ');
 function tab(n){$('#p1').hidden=n!=1;$('#p2').hidden=n!=2;$('#t1').className=n==1?'':'g';$('#t2').className=n==2?'':'g';if(n==1)draw();else ed()}
-function draw(){const all=rows(),f=$('#fr'),cur=f.value,rb=[...new Set(all.map(r=>r.rombel))];f.innerHTML='<option value="">Semua rombel</option>'+rb.map(x=>`<option${x==cur?' selected':''}>${esc(x)}</option>`).join('');
+function draw(){const all=rows(),f=$('#fr'),cur=f.value,rb=[...new Set(['TJKT X-1','TJKT X-2','TJKT X-3','TJKT X-4',...all.map(r=>r.rombel)])];f.innerHTML='<option value="">Semua rombel</option>'+rb.map(x=>`<option${x==cur?' selected':''}>${esc(x)}</option>`).join('');
 const v=vis(),n=v.map(r=>r.nilai),av=n.length?(n.reduce((a,b)=>a+b,0)/n.length).toFixed(1):'–';
 $('#sts').innerHTML=`<div>Peserta<b>${v.length}</b></div><div>Rata-rata<b>${av}</b></div><div>Tertinggi<b>${n.length?Math.max(...n):'–'}</b></div><div>Terendah<b>${n.length?Math.min(...n):'–'}</b></div><div>Remedial<b>${v.filter(r=>r.nilai<KKM).length}</b></div>`;
 $('#tb').innerHTML=v.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.nama)}</td><td>${esc(r.nis)}</td><td>${esc(r.rombel)}</td><td>${esc(r.email||'')}</td><td>${r.ke||1}</td><td>${esc(wt(r.waktu))}</td><td>${mnt(r.durasi)}</td><td>${r.benar}/${r.total}</td><td><b>${r.nilai}</b></td><td>${r.nilai<KKM?'<b style="color:#dc2626">Remedial</b>':'<b class="ok">Tuntas</b>'}</td><td><a href="${esc(mail(r))}" target="_blank" rel="noopener">✉</a> <button class="d" onclick="cf(this,()=>rst(['${esc(r.id)}']))">Reset</button></td></tr>`).join('')||'<tr><td colspan="12" class="m">Belum ada data nilai.</td></tr>'}
