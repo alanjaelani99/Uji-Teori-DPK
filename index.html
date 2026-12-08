@@ -57,8 +57,8 @@ button.g{background:none;border:1px solid var(--bd);color:var(--tx)}button.d{bac
 <div id="p1" class="c"><h2>Rekap Nilai</h2><p class="m">Halaman ini hanya tampil untuk admin. Siswa hanya melihat nilainya sendiri. Tombol Reset menghapus catatan nilai siswa dari rekap dan Google Sheet agar siswa dapat mengulang ujian.</p><div class="st" id="sts"></div>
 <div class="r"><select id="fr" onchange="draw()"></select><button onclick="xls(vis())">Unduh Excel (.xlsx)</button><button class="g" onclick="loginAdm(AK)">Muat Ulang</button><button class="d" onclick="cf(this,rb)">Reset Rombel Terpilih</button><button class="d" onclick="cf(this,kosong)">Kosongkan Tabel</button><button class="g" onclick="salin(vis().filter(r=>r.nilai<KKM).map(r=>r.email).filter(Boolean).join('; '))">Salin Email Remedial</button><button class="g" onclick="salin(vis().map(r=>r.email).filter(Boolean).join('; '))">Salin Semua Email</button><span id="xm" class="m"></span></div><textarea id="sl" readonly hidden></textarea><p class="m">Tombol ✉ membuka email berisi nilai siswa. Email nilai dikirim otomatis ke siswa saat ujian selesai.</p>
 <div class="tb"><table><thead><tr><th>NO</th><th>NAMA</th><th>NIS</th><th>ROMBEL</th><th>EMAIL</th><th>KE</th><th>WAKTU UJIAN</th><th>DURASI</th><th>BENAR</th><th>NILAI</th><th>STATUS</th><th></th></tr></thead><tbody id="tb"></tbody></table></div></div>
-<div id="p2" hidden><div class="c"><h2>Pengaturan Ujian</h2><div class="r"><label>Durasi (menit) <input id="mn" type="number" min="1" style="width:90px"></label><button onclick="simpan()">Simpan</button><span id="sm" class="m"></span></div>
-<p class="m">Soal dibuat otomatis (HOTS) dan diacak untuk setiap siswa: 8 soal cerita, 6 soal bergambar, dan 4 soal mencocokkan. Angka, nama, dan skenario berbeda pada tiap siswa.</p></div><div id="el" class="ed"></div></div></section>
+<div id="p2" hidden><div class="c"><h2>Pengaturan Ujian</h2><div class="r"><label>Durasi (menit) <input id="mn" type="number" min="1" style="width:90px"></label><label>Jumlah soal per siswa <input id="jm" type="number" min="10" max="100" style="width:90px"></label><button onclick="simpan()">Simpan</button><span id="sm" class="m"></span></div>
+<p class="m">Bank soal berisi 100 soal HOTS (cerita, bergambar, mencocokkan). Tiap siswa mendapat sebagian soal secara acak sebanyak jumlah di atas (isi 100 agar semua soal keluar dengan urutan, angka, dan opsi berbeda). Komposisi otomatis sekitar 60% cerita, 30% bergambar, 10% mencocokkan.</p></div><div id="el" class="ed"></div></div></section>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
@@ -66,7 +66,7 @@ const KKM=60;
 const API='https://script.google.com/a/macros/smkwikrama.sch.id/s/AKfycbz922vl3NnQ-iEpGXrl-IykDgHkVFwO7tPBQeTNaFhjliNVE4ZUpwmELpzp9cOXQpuL/exec'; // alamat Web App Apps Script
 const OK_API=!API.includes('ISI_URL');let AK='';
 const K=['VMware','Ubuntu Server','Perintah Linux','MikroTik','Lainnya'];
-const JML=18,R=n=>Math.floor(Math.random()*n),P=a=>a[R(a.length)],NM=()=>P(['Budi','Sari','Dimas','Rani','Fajar','Nia','Raka','Putri','Andi','Laras']);
+const R=n=>Math.floor(Math.random()*n),P=a=>a[R(a.length)],NM=()=>P(['Budi','Sari','Dimas','Rani','Fajar','Nia','Raka','Putri','Andi','Laras']);
 const TY={cerita:'Soal Cerita',gambar:'Soal Bergambar',cocok:'Mencocokkan'};
 const mc=(k,t,q,ok,bad,img,fix)=>{const l=[ok,...bad],o=fix?l.sort():sh(l);return{k,t,q,o,a:o.indexOf(ok),img}};
 const tm=s=>`<pre class="tm">${esc(s)}</pre>`;
@@ -99,8 +99,92 @@ const MS=[['VMware','Sebagai teknisi lab TJKT, jodohkan setiap kebutuhan pada VM
 ['Ubuntu Server','Sebagai administrator Ubuntu Server 22, jodohkan setiap tugas berikut dengan perintah atau lokasi yang paling tepat.','Menerapkan konfigurasi jaringan netplan|netplan apply;Melihat alamat IP pada interface|ip a;Memasang paket apache2|apt install;Memperbarui daftar paket|apt update;Menjalankan layanan otomatis saat boot|systemctl enable;Folder dokumen web Apache|/var/www/html;Masuk ke server lain dari jarak jauh secara aman|ssh;Mengatur firewall|ufw'],
 ['MikroTik','Sebagai teknisi jaringan, jodohkan setiap kebutuhan berikut dengan perintah atau fitur MikroTik yang paling tepat.','Menambahkan alamat IP pada interface|/ip address add;Agar ether1 mendapat IP otomatis dari ISP|/ip dhcp-client add;Menyediakan rentang IP untuk dibagikan|/ip pool add;Berbagi internet ke jaringan lokal|NAT masquerade;Melihat tabel routing|/ip route print;Membatasi bandwidth client|Queue;Menyimpan cadangan konfigurasi|/system backup save;Mengembalikan router ke kondisi awal|/system reset-configuration']];
 const cocok=([k,q,d])=>{const p=sh(d.split(';').map(x=>x.split('|'))),u=p.slice(0,5);return{k,t:'cocok',q:q+' Ada satu pilihan pengecoh yang tidak dipakai.',L:u.map(x=>x[0]),R:sh([...u.map((x,i)=>({t:x[1],id:i})),{t:p[5][1],id:-1}])}};
+
+const KS=[
+['Perintah Linux','Perintah yang paling tepat digunakan adalah…',`ingin memastikan sedang berada di folder mana sebelum menghapus file||pwd
+perlu membuat file kosong bernama catatan.txt||touch catatan.txt
+salah mengetik nama file dan ingin mengganti namanya tanpa membuat salinan||mv
+ingin menduplikasi file konfigurasi sebagai cadangan sebelum diedit||cp
+ingin membuang folder lama beserta seluruh isinya||rm -r
+perlu mencari baris yang memuat kata failed pada file log yang panjang||grep failed
+ingin melihat 10 baris terakhir log yang baru ditulis||tail
+ingin mengubah isi file teks langsung di terminal||nano
+ingin tahu apakah komputer lain dapat dijangkau lewat jaringan||ping
+ingin tahu pengguna aktif beserta UID dan GID-nya||id`],
+['Perintah Linux','Perintah yang paling tepat adalah…',`ingin pemilik bisa baca-tulis, grup hanya baca, dan orang lain tanpa akses||chmod 640
+ingin skrip dapat dijalankan semua orang tetapi hanya pemilik yang boleh mengubah||chmod 755
+ingin file hanya bisa dibaca dan ditulis oleh pemilik saja||chmod 600
+ingin memindahkan kepemilikan file ke pengguna budi||chown budi file
+ingin menambah izin tulis untuk grup tanpa mengubah izin lain||chmod g+w file
+ingin mencabut izin eksekusi dari file||chmod -x file
+ingin mengganti grup pemilik file menjadi guru||chgrp guru file
+ingin melihat izin, pemilik, dan grup semua file di folder||ls -l`],
+['Ubuntu Server','Langkah atau perintah yang paling tepat adalah…',`baru selesai mengedit file netplan dan ingin menerapkan perubahan||sudo netplan apply
+ingin melihat alamat IP semua interface server||ip a
+ingin memasang web server Apache||sudo apt install apache2
+ingin memperbarui daftar paket sebelum memasang aplikasi||sudo apt update
+ingin layanan ssh otomatis aktif setiap server menyala||sudo systemctl enable ssh
+ingin memeriksa apakah layanan apache2 sedang berjalan||systemctl status apache2
+ingin mengubah nama host server menjadi server-lab||sudo hostnamectl set-hostname server-lab
+ingin menambahkan pengguna baru bernama rani||sudo adduser rani
+ingin melihat sisa ruang disk dalam format mudah dibaca||df -h
+ingin melihat pemakaian RAM server||free -h`],
+['MikroTik','Perintah atau fitur yang paling tepat adalah…',`ingin ether1 mendapat IP otomatis dari ISP||/ip dhcp-client add interface=ether1
+ingin menambah alamat 192.168.10.1/24 pada ether2||/ip address add
+ingin membuat rentang IP yang akan dibagikan ke client||/ip pool add
+ingin client LAN dapat berselancar lewat satu IP publik router||NAT masquerade
+ingin melihat tabel routing router||/ip route print
+ingin membatasi bandwidth tiap client||Queue
+ingin menyimpan cadangan konfigurasi sebelum eksperimen||/system backup save
+ingin mengembalikan router ke kondisi awal||/system reset-configuration
+ingin melihat client yang sudah mendapat IP dari DHCP server||/ip dhcp-server lease print`],
+['VMware','Fitur atau pengaturan VMware yang paling tepat adalah…',`ingin kembali ke kondisi VM sebelum update yang gagal||Snapshot
+ingin menggandakan VM server untuk dibagikan ke teman||Clone
+ingin menjeda VM tanpa mematikan sistem tamu||Suspend
+ingin mematikan sistem operasi tamu dengan normal||Shut Down Guest
+ingin memasang OS dari berkas instalasi tanpa DVD fisik||File .iso
+ingin menambah RAM VM yang terasa lambat||Edit virtual machine settings
+ingin mengeluarkan kursor mouse dari jendela VM||CTRL + ALT
+ingin mengatur jaringan virtual VMnet1 dan VMnet8||Virtual Network Editor
+ingin integrasi clipboard dan tampilan guest lebih baik||VMware Tools`],
+['Jaringan Dasar','Penyebab yang paling mungkin adalah…',`mendapati ping ke 8.8.8.8 berhasil tetapi ping ke google.com gagal||DNS belum diatur
+mendapati ping ke gateway gagal padahal kabel dan adapter normal||IP dan gateway berada pada segmen berbeda
+melihat client mendapat IP 169.254.x.x dari DHCP||DHCP server tidak aktif atau tidak terjangkau
+melihat peringatan IP address conflict di dua komputer||Dua perangkat memakai IP yang sama
+mendapati ping ke gateway berhasil tetapi tidak bisa ke internet padahal router online||NAT masquerade belum dibuat
+mendapati PuTTY menampilkan Connection refused padahal ping server berhasil||Layanan SSH belum berjalan
+mendapati PuTTY timed out dan ping ke server juga gagal||Server tidak terjangkau di jaringan (IP atau segmen salah)`],
+['Ubuntu Server','Layanan yang paling tepat dipasang atau diatur adalah…',`ingin guru berbagi folder yang terbaca dari Windows||Samba
+ingin mengunggah file website dari PC memakai FileZilla||vsftpd
+ingin komputer lab otomatis mendapat IP||isc-dhcp-server
+ingin siswa membuka email sekolah lewat browser||Roundcube
+ingin menyajikan halaman web sekolah||Apache
+ingin menyimpan data webmail dalam basis data||MariaDB
+ingin meremote shell server dari PuTTY||OpenSSH server
+ingin membatasi port yang boleh diakses dari luar||ufw`]];
+KS.forEach(([k,st,d])=>{const r=d.split('\n').map(x=>x.split('||')),A=r.map(x=>x[1]);r.forEach(([s,a])=>CE.push(()=>mc(k,'cerita',`${NM()} ${s}. ${st}`,a,sh(A.filter(z=>z!=a)).slice(0,3))))});
+const KG=[
+['Jaringan Dasar','Berdasarkan keluaran pada gambar, apa kesimpulan yang paling tepat?',`$ ping -c 2 8.8.8.8~64 bytes from 8.8.8.8: ttl=117 time=12 ms~$ ping -c 2 google.com~ping: google.com: Temporary failure in name resolution||DNS bermasalah sedangkan koneksi internet normal
+$ ping 192.168.10.1~ping: connect: Network is unreachable||Tidak ada gateway atau rute menuju jaringan tujuan
+$ cd /root~-bash: cd: /root: Permission denied||Pengguna biasa tidak berhak membuka folder itu dan perlu sudo
+$ sudo apt instal apache2~E: Invalid operation instal||Perintah salah ketik, seharusnya apt install
+$ ssh budi@192.168.1.10~ssh: connect to host 192.168.1.10 port 22: Connection refused||Layanan SSH di server belum berjalan
+$ ping 192.168.1.50~From 192.168.1.20 icmp_seq=1 Destination Host Unreachable||Alamat tujuan tidak aktif atau tidak ada di segmen yang sama`],
+['Konfigurasi Server','Berdasarkan konfigurasi pada gambar, apa kesalahan atau akibatnya?',`subnet 192.168.10.0 netmask 255.255.255.0 {~  range 192.168.10.10 192.168.10.50~  option routers 192.168.10.1;~}||Baris range tidak diakhiri titik koma
+[Data]~  path = /srv/data~  read only = yes~  guest ok = no||Folder share tidak dapat ditulis karena read only = yes
+/ip dhcp-client add interface=ether1~/ip address add address=192.168.10.1/24 interface=ether2~/ip firewall nat add chain=srcnat out-interface=ether2 action=masquerade||out-interface NAT diarahkan ke interface LAN, bukan ke interface ISP
+anonymous_enable=NO~local_enable=NO~write_enable=YES||local_enable=NO membuat pengguna lokal tidak bisa login FTP
+/ip pool add name=pool1 ranges=192.168.10.10-192.168.10.50~/ip dhcp-server network add address=192.168.20.0/24 gateway=192.168.20.1||Network DHCP (192.168.20) tidak sesuai dengan pool (192.168.10)
+Network Adapter: Host-only~Tujuan: VM server harus bisa apt update ke internet||Mode Host-only tidak punya akses internet; gunakan NAT atau Bridged`],
+['Perintah Linux','Perintah apa yang menghasilkan keluaran pada gambar?',`ens33: <BROADCAST,MULTICAST,UP,LOWER_UP>~    inet 192.168.10.5/24 brd 192.168.10.255||ip a
+Filesystem  Size  Used Avail Use% Mounted on~/dev/sda3    20G   6.1G  13G   33%  /||df -h
+              total   used   free~Mem:          1.9Gi  412Mi  1.1Gi||free -h
+-rw-r--r-- 1 root root 220 Nov  3 09:12 .bashrc||ls -l
+Loaded: loaded (/lib/systemd/system/ssh.service; enabled)~Active: active (running)||systemctl status ssh
+/home/budi/tugas||pwd`]];
+KG.forEach(([k,st,d])=>{const r=d.split('\n').map(x=>x.split('||')),A=r.map(x=>x[1]);r.forEach(([s,a])=>GB.push(()=>mc(k,'gambar',st,a,sh(A.filter(z=>z!=a)).slice(0,3),tm(s.replace(/~/g,'\n')))))});
 const pk=(a,n)=>sh(a).slice(0,n).map(f=>f());
-const bank=()=>sh([...pk(CE,8),...pk(GB,6),...MS.map(cocok)]);
+const bank=()=>{const j=Math.min(100,cfg.jml),ng=Math.min(GB.length,Math.round(j*.3)),nm=Math.min(MS.length,Math.max(1,Math.round(j*.1))),nc=Math.min(CE.length,j-ng-nm);return sh([...pk(CE,nc),...pk(GB,ng),...sh(MS).slice(0,nm).map(cocok)])};
 let S=[];
 const done=i=>{const s=S[i];return s.t=='cocok'?Object.values(ans[i]||{}).filter(v=>v!=='').length==s.L.length:ans[i]!==undefined};
 const skor=(s,i)=>s.t=='cocok'?s.L.reduce((n,_,x)=>n+((ans[i]||{})[x]==x?1:0),0)/s.L.length:(ans[i]===s.a?1:0);
@@ -108,10 +192,10 @@ const skor=(s,i)=>s.t=='cocok'?s.L.reduce((n,_,x)=>n+((ans[i]||{})[x]==x?1:0),0)
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},SS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const sh=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
-let cfg={menit:(LS('cfg3')||{}).menit||75},hasil=LS('hasil')||[],srv=[],uid=null,hid=LS('hid')||[],db=null,admin=false,me,ans,perm,end,tid,rec,sub=false;
+let cfg={menit:(LS('cfg4')||{}).menit||90,jml:(LS('cfg4')||{}).jml||40},hasil=LS('hasil')||[],srv=[],uid=null,hid=LS('hid')||[],db=null,admin=false,me,ans,perm,end,tid,rec,sub=false;
 function go(v){if(v=='adm'&&!admin)return;['home','ujn','hsl','adm'].forEach(x=>$('#'+x).hidden=x!=v);if(v=='home')info();if(v=='adm')tab(1);scrollTo(0,0)}
 function tema(){const r=document.documentElement,d=getComputedStyle(r).colorScheme=='dark';r.dataset.theme=d?'light':'dark'}
-function info(){$('#inf').textContent=JML+' soal HOTS (cerita, bergambar, mencocokkan) · soal diacak berbeda untuk tiap siswa · waktu '+cfg.menit+' menit · KKM '+KKM+' · v6';$('#wk').value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16)}
+function info(){$('#inf').textContent=cfg.jml+' soal HOTS (cerita, bergambar, mencocokkan) · soal diacak berbeda untuk tiap siswa · waktu '+cfg.menit+' menit · KKM '+KKM+' · v6';$('#wk').value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16)}
 function mulai(){me={nama:$('#nm').value.trim(),nis:$('#ns').value.trim(),rombel:$('#rb').value.trim(),email:$('#em').value.trim().toLowerCase(),waktu:$('#wk').value,ke:1};
 if(!me.nama||!me.nis||!me.rombel||!me.email||!me.waktu){$('#er').textContent='Lengkapi nama, NIS, rombel, email, dan waktu ujian.';return}
 if(!/^[^\s@]+@smkwikrama\.sch\.id$/.test(me.email)){$('#er').textContent='Gunakan email sekolah yang berakhiran @smkwikrama.sch.id.';return}
@@ -149,10 +233,10 @@ const a=[['SMK WIKRAMA BOGOR'],['Rekap Nilai Ujian Teori Pilihan Ganda'],[],['No
 const ws=XLSX.utils.aoa_to_sheet(a);ws['!merges']=[0,1].map(r=>({s:{r,c:0},e:{r,c:11}}));ws['!cols']=[5,26,12,12,30,8,18,14,8,12,8,16].map(wch=>({wch}));
 const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Rekap');
 try{XLSX.writeFile(wb,'Rekap_Nilai_Ujian_Teori.xlsx');if(m)m.textContent='File Excel dibuat.'}catch(e){if(m)m.textContent='Gagal membuat file.'}}
-function ed(){$('#mn').value=cfg.menit}
-async function simpan(){cfg.menit=Math.max(1,+$('#mn').value||75);SS('cfg3',cfg);let ok=false;if(OK_API&&AK)try{await fetch(API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({act:'cfg',key:AK,cfg:{menit:cfg.menit}})});ok=true}catch(e){}
-$('#sm').textContent=ok?'Durasi tersimpan untuk semua siswa.':'Tersimpan di komputer ini saja.';info()}
-(async()=>{if(!OK_API)return;try{const j=await(await fetch(API+'?cfg=1')).json();if(j.cfg&&j.cfg.menit){cfg.menit=+j.cfg.menit;SS('cfg3',cfg);info()}}catch(e){}})();
+function ed(){$('#mn').value=cfg.menit;$('#jm').value=cfg.jml}
+async function simpan(){cfg.menit=Math.max(1,+$('#mn').value||90);cfg.jml=Math.min(100,Math.max(10,+$('#jm').value||40));SS('cfg4',cfg);let ok=false;if(OK_API&&AK)try{await fetch(API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({act:'cfg',key:AK,cfg:{menit:cfg.menit,jml:cfg.jml}})});ok=true}catch(e){}
+$('#sm').textContent=ok?'Pengaturan tersimpan untuk semua siswa.':'Tersimpan di komputer ini saja.';info()}
+(async()=>{if(!OK_API)return;try{const j=await(await fetch(API+'?cfg=1')).json();if(j.cfg&&j.cfg.menit){cfg.menit=+j.cfg.menit;if(j.cfg.jml)cfg.jml=+j.cfg.jml;SS('cfg4',cfg);info()}}catch(e){}})();
 async function loginAdm(k){if(!OK_API){alert('Alamat API belum diisi di file index.html.');return}k=k||prompt('Masukkan kunci admin:');if(!k)return;
 let j;try{const r=await fetch(API+'?key='+encodeURIComponent(k));const t=await r.text();try{j=JSON.parse(t)}catch(e){alert('Server membalas, tetapi bukan data JSON.\nKemungkinan: akses deployment belum "Anyone", alamat bukan /exec, atau Code.gs belum tersimpan.\n\nCuplikan balasan: '+t.slice(0,120).replace(/<[^>]*>/g,' '));return}}catch(e){alert('Gagal terhubung ke Apps Script ('+e.message+').\nKemungkinan: alamat salah, akses deployment bukan "Anyone", atau jaringan memblokir script.google.com.\n\nAlamat dipakai: '+API.slice(0,55)+'...'+API.slice(-12));return}
 if(!j.ok){alert('Kunci admin salah.');return}
